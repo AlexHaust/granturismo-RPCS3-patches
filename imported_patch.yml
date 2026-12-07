@@ -2960,7 +2960,7 @@ Anchors:
   gt6_glarefix_122: &gt6_glarefix_122
     # Glare blur shaders, 8 reads per tap - GT6 1.22
     - [ be32, 0x016A4928, 0xFFEADA80 ] # 4-tap blur: microcode at 0x1552000 (was offset 0x7800)
-    - [ be32, 0x016A492C, 0x00000840 ] # microcode size (was 0xC0)
+    - [ be32, 0x016A492C, 0x00000880 ] # microcode size (was 0xC0)
     - [ be32, 0x016A889C, 0x0004007E ] # weight constant slots (was 0x0004000B)
     - [ be32, 0x016A88A0, 0x00600042 ] # weight constant slots (was 0x00080005)
     - [ be32, 0x016A88A4, 0x00240000 ] # weight constant slots (was 0x00020000)
@@ -3473,7 +3473,7 @@ Anchors:
     - [ be32, 0x015527E4, 0x00000000 ]
     - [ be32, 0x015527E8, 0x00000000 ]
     - [ be32, 0x015527EC, 0x00000000 ]
-    - [ be32, 0x015527F0, 0x1E810240 ] # MUL H0.xyzw H0, C.xxxx C=(0.03125,0,0,0)@1552800 [prec1] [END]
+    - [ be32, 0x015527F0, 0x1E800240 ] # MUL H0.xyzw H0, C.xxxx C=(0.03125,0,0,0)@1552800 [prec1]
     - [ be32, 0x015527F4, 0xC9001C9D ]
     - [ be32, 0x015527F8, 0x00020000 ]
     - [ be32, 0x015527FC, 0xC8000001 ]
@@ -3481,8 +3481,26 @@ Anchors:
     - [ be32, 0x01552804, 0x00000000 ]
     - [ be32, 0x01552808, 0x00000000 ]
     - [ be32, 0x0155280C, 0x00000000 ]
+    # NaN guard: zero the whole texel if a channel is NaN, negative or -Inf (8-bit data read
+    # as FP16 next to the glare levels; the glare combine turns such texels green)
+    - [ be32, 0x01552810, 0x1E020B00 ] # SGE R1.xyzw H0, |H0|
+    - [ be32, 0x01552814, 0xC9001C9D ]
+    - [ be32, 0x01552818, 0xC9000005 ]
+    - [ be32, 0x0155281C, 0xC8003FE1 ]
+    - [ be32, 0x01552820, 0x06020800 ] # MIN R1.xy R1.xyxy, R1.zwzw
+    - [ be32, 0x01552824, 0x88041C9C ]
+    - [ be32, 0x01552828, 0xDC040001 ]
+    - [ be32, 0x0155282C, 0xC8003FE1 ]
+    - [ be32, 0x01552830, 0x03020800 ] # MIN R1.x R1.xxxx, R1.yyyy [set CC]
+    - [ be32, 0x01552834, 0x00041C9C ]
+    - [ be32, 0x01552838, 0xAA040000 ]
+    - [ be32, 0x0155283C, 0xC8003FE1 ]
+    - [ be32, 0x01552840, 0x1E810100 ] # MOV H0.xyzw R1.xxxx (if CC.x == 0) [END]
+    - [ be32, 0x01552844, 0x00040008 ]
+    - [ be32, 0x01552848, 0xC8000001 ]
+    - [ be32, 0x0155284C, 0xC8003FE1 ]
     - [ be32, 0x016A4A48, 0xFFEAEA80 ] # 8-tap blur: microcode at 0x1553000 (was offset 0x8D00)
-    - [ be32, 0x016A4A4C, 0x00000FC0 ] # microcode size (was 0x180)
+    - [ be32, 0x016A4A4C, 0x00001000 ] # microcode size (was 0x180)
     - [ be32, 0x016A8920, 0x00040080 ] # weight constant slots (was 0x0004000B)
     - [ be32, 0x016A8924, 0x00620044 ] # weight constant slots (was 0x00080005)
     - [ be32, 0x016A8928, 0x00260004 ] # weight constant slots (was 0x00020004)
@@ -4485,7 +4503,7 @@ Anchors:
     - [ be32, 0x01553F84, 0x00000000 ]
     - [ be32, 0x01553F88, 0x00000000 ]
     - [ be32, 0x01553F8C, 0x00000000 ]
-    - [ be32, 0x01553F90, 0x1E810240 ] # MUL H0.xyzw H0, C.xxxx C=(0.03125,0,0,0)@1553fa0 [prec1] [END]
+    - [ be32, 0x01553F90, 0x1E800240 ] # MUL H0.xyzw H0, C.xxxx C=(0.03125,0,0,0)@1553fa0 [prec1]
     - [ be32, 0x01553F94, 0xC9001C9D ]
     - [ be32, 0x01553F98, 0x00020000 ]
     - [ be32, 0x01553F9C, 0xC8000001 ]
@@ -4493,6 +4511,24 @@ Anchors:
     - [ be32, 0x01553FA4, 0x00000000 ]
     - [ be32, 0x01553FA8, 0x00000000 ]
     - [ be32, 0x01553FAC, 0x00000000 ]
+    # NaN guard: zero the whole texel if a channel is NaN, negative or -Inf (8-bit data read
+    # as FP16 next to the glare levels; the glare combine turns such texels green)
+    - [ be32, 0x01553FB0, 0x1E020B00 ] # SGE R1.xyzw H0, |H0|
+    - [ be32, 0x01553FB4, 0xC9001C9D ]
+    - [ be32, 0x01553FB8, 0xC9000005 ]
+    - [ be32, 0x01553FBC, 0xC8003FE1 ]
+    - [ be32, 0x01553FC0, 0x06020800 ] # MIN R1.xy R1.xyxy, R1.zwzw
+    - [ be32, 0x01553FC4, 0x88041C9C ]
+    - [ be32, 0x01553FC8, 0xDC040001 ]
+    - [ be32, 0x01553FCC, 0xC8003FE1 ]
+    - [ be32, 0x01553FD0, 0x03020800 ] # MIN R1.x R1.xxxx, R1.yyyy [set CC]
+    - [ be32, 0x01553FD4, 0x00041C9C ]
+    - [ be32, 0x01553FD8, 0xAA040000 ]
+    - [ be32, 0x01553FDC, 0xC8003FE1 ]
+    - [ be32, 0x01553FE0, 0x1E810100 ] # MOV H0.xyzw R1.xxxx (if CC.x == 0) [END]
+    - [ be32, 0x01553FE4, 0x00040008 ]
+    - [ be32, 0x01553FE8, 0xC8000001 ]
+    - [ be32, 0x01553FEC, 0xC8003FE1 ]
 
   gt6_glarefix_105: &gt6_glarefix_105
     # Glare blur shaders, 8 reads per tap - GT6 1.05
